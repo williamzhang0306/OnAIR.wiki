@@ -129,3 +129,61 @@ ComplexPluginDict = {'generic':'plugins/generic/__init__.py'}
 ```
 
 ## Tutorial: Using the Kalman Plugin
+The Kalman filter plugin takes low level telemetry from the data source, applies a kalman filter and computes the residuals for each telemetry attribute measurement, and finally returns the attributes with signifcantly large residuals (broken attributes).The broken attributes determined by the Kalman Filter plugin are then available for later layers to use in higher level processes.
+
+
+To use the Kalman filter plugin, simply add the plugin to  `KnowledgeRepPluginDict` in the configuration file. 
+```
+KnowledgeRepPluginDict = {'Kalman Filter':'plugins/kalman'}
+```
+
+An example config file is provided in `onair/configs` as `kalman_example.ini`. It uses the same data as `default.ini`. Here the reporter output plugin was added to `LearnersPluginDict` to help visualize.
+
+```
+[DEFAULT]
+TelemetryDataFilePath = onair/data/raw_telemetry_data/data_physics_generation/Errors
+TelemetryFile = 700_crash_to_earth_1.csv
+TelemetryMetadataFilePath = onair/data/telemetry_configs/
+MetaFile = data_physics_generation_CONFIG.json
+ParserFileName = onair/data_handling/csv_parser.py
+
+KnowledgeRepPluginDict = {'Kalman Filter': 'plugins/kalman'}
+LearnersPluginDict = {'CSV Out':'plugins/csv_output'}
+PlannersPluginDict = {}
+ComplexPluginDict = {}
+
+[RUN_FLAGS]
+IO_Flag = true
+```
+
+To run OnAIR with this example, run:
+```
+python driver.py onair/configs/kalman_example.ini
+```
+
+With `verbose_mode = True` in the reporter plugin, you should expect to see this output
+
+```
+***************************************************
+************    SIMULATION STARTED     ************
+***************************************************
+Reporter: UPDATE
+ : headers ['Time', 'VOLTAGE', 'CURRENT', 'THRUST', 'ALTITUDE', 'ACCELERATION', 'TEMPERATURE', 'SCIENCE_COLLECTION', 'LABEL_ERROR_STATE']
+ : low_level_data <class 'list'> = '[946706400.0, 13.0, 3.0, 0.0, 2000.0, 0.0, 34.29, 0.0, 0.0]'
+ : high_level_data <class 'dict'> = '{'vehicle_rep': {'Kalman Filter': []}}'
+Reporter: RENDER_REASONING
+ : My low_level_data is [946706400.0, 13.0, 3.0, 0.0, 2000.0, 0.0, 34.29, 0.0, 0.0]
+ : My high_level_data is {'vehicle_rep': {'Kalman Filter': []}}
+
+--------------------- STEP 1 ---------------------
+
+CURRENT DATA: [946706400.0, 13.0, 3.0, 0.0, 2000.0, 0.0, 34.29, 0.0, 0.0]
+INTERPRETED SYSTEM STATUS: ---
+Reporter: UPDATE
+ : headers ['Time', 'VOLTAGE', 'CURRENT', 'THRUST', 'ALTITUDE', 'ACCELERATION', 'TEMPERATURE', 'SCIENCE_COLLECTION', 'LABEL_ERROR_STATE']
+ : low_level_data <class 'list'> = '[946706401.0, 18.0, 5.0, -199.99, 1999.79, -0.41, 34.3, 0.0, 0.0]'
+ : high_level_data <class 'dict'> = '{'vehicle_rep': {'Kalman Filter': ['VOLTAGE', 'CURRENT', 'THRUST', 'ALTITUDE']}}'
+Reporter: RENDER_REASONING
+ : My low_level_data is [946706401.0, 18.0, 5.0, -199.99, 1999.79, -0.41, 34.3, 0.0, 0.0]
+ : My high_level_data is {'vehicle_rep': {'Kalman Filter': ['VOLTAGE', 'CURRENT', 'THRUST', 'ALTITUDE']}}
+```
