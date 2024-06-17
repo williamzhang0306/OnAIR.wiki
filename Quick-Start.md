@@ -131,13 +131,12 @@ ComplexPluginDict = {'generic':'plugins/generic/__init__.py'}
 ## Tutorial: Using the Kalman Plugin
 The Kalman filter plugin takes low level telemetry from the data source, applies a kalman filter and computes the residuals for each telemetry attribute measurement, and finally returns the attributes with signifcantly large residuals (broken attributes).The broken attributes determined by the Kalman Filter plugin are then available for later layers to use in higher level processes.
 
-
 To use the Kalman filter plugin, simply add the plugin to  `KnowledgeRepPluginDict` in the configuration file. 
 ```
 KnowledgeRepPluginDict = {'Kalman Filter':'plugins/kalman'}
 ```
 
-An example config file is provided in `onair/configs` as `kalman_example.ini`. It uses the same data as `default.ini`. Here the reporter output plugin was added to `LearnersPluginDict` to help visualize.
+An example config file is provided in `onair/configs` as `kalman_example.ini`. It uses the same data as `default.ini`. Additionally, the reporter output plugin was added to `LearnersPluginDict`.
 
 ```
 [DEFAULT]
@@ -148,7 +147,7 @@ MetaFile = data_physics_generation_CONFIG.json
 ParserFileName = onair/data_handling/csv_parser.py
 
 KnowledgeRepPluginDict = {'Kalman Filter': 'plugins/kalman'}
-LearnersPluginDict = {'CSV Out':'plugins/csv_output'}
+LearnersPluginDict = {'Reporter':'plugins/reporter'}
 PlannersPluginDict = {}
 ComplexPluginDict = {}
 
